@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTYPE — макет интерфейса</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <div id="drop-overlay">
+        <div class="drop-message">
+            <div style="font-size: 52px; margin-bottom: 12px;">📁</div>
+            <h2 style="font-size: 22px; font-weight: 600;">Отпустите файл для загрузки</h2>
+            <p style="margin-top: 8px; opacity: 0.9; font-size: 14px;">Поддерживаются документы (.docx, .pdf, .txt) и проекты (.jur)</p>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">⚡ PTYPE <span class="mock-badge" title="Это статический макет: данные демонстрационные, сервера нет">макет</span></div>
+
+        <div class="search-bar">
+            <input type="text" id="prompt-input" value="Проведи детальный разбор" placeholder="Задание для PTYPE...">
+            <button class="btn-primary" id="analyze-btn" onclick="runAnalysis()">Анализ</button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 13px; color: var(--text-muted); margin-right: 4px;">👤 юрист</span>
+
+            <label class="upload-btn" title="Открыть документ (.pdf, .docx, .txt) или проект (.jur)">
+                📂 Открыть
+                <input type="file" id="universal-file-input" accept=".pdf,.txt,.docx,.jur,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleUniversalFileOpen(event)">
+            </label>
+
+            <button class="upload-btn" onclick="exportProjectJur()" title="Сохранить проект PTYPE (.jur)">💾 Сохранить</button>
+            <button class="upload-btn" style="color: #c5221f;" onclick="logoutUser()" title="Выйти из аккаунта">🚪 Выйти</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Слева: файлы сессии и детализация -->
+        <div class="left-panel">
+            <div class="file-list-panel">
+                <div class="panel-header">
+                    <span>Файлы сессии</span>
+                    <button class="btn-text-action" onclick="selectAllFiles()">Выбрать все</button>
+                </div>
+                <div class="file-list-items" id="file-list-items">
+                    <p style="color: var(--text-muted); font-size: 12px; padding: 6px;">Файлы еще не загружены</p>
+                </div>
+            </div>
+
+            <div class="explanation-panel">
+                <div class="panel-header">Детализация и обоснование</div>
+                <div class="panel-body">
+                    <div id="explanation-container">
+                        <p style="color: var(--text-muted); font-size: 13px;">Выберите элемент из списка снизу для подробного разбора.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="resizer-x" id="resizer-left"></div>
+
+        <!-- Центр: документ и отметки -->
+        <div class="center-panel">
+            <div class="doc-viewer-container">
+                <div class="panel-header">
+                    <span>Документ</span>
+                    <div class="view-mode-tabs" id="view-mode-tabs" style="display: none;">
+                        <button class="view-tab-btn active" id="tab-text-view" onclick="setViewMode('text')">📝 Текст с отметками</button>
+                        <button class="view-tab-btn" id="tab-pdf-view" onclick="setViewMode('pdf')">👁️ Оригиналы PDF</button>
+                    </div>
+                </div>
+                <div class="doc-viewer" id="doc-viewer">
+                    <p style="color: var(--text-muted); text-align: center; margin-top: 60px; font-size: 14px;">
+                        Загрузите документы (PDF, DOCX или TXT), чтобы начать разбор в PTYPE
+                    </p>
+                </div>
+            </div>
+
+            <div class="resizer-y" id="resizer-center"></div>
+
+            <div class="findings-panel">
+                <div class="panel-header">
+                    <span>Результаты PTYPE <span id="findings-count-badge" style="font-size: 12px; font-weight: normal; color: var(--text-muted);"></span></span>
+                    <button class="icon-btn" id="toggle-filter-btn" style="display: none;" title="Фильтр результатов" onclick="toggleFindingsFilterBar()">
+                        <svg viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+
+                <div class="findings-filter-bar" id="findings-filter-bar">
+                    <select id="filter-doc-select" onchange="applyFindingsFilter()">
+                        <option value="all">📁 Все документы</option>
+                    </select>
+                    <select id="filter-tag-select" onchange="applyFindingsFilter()">
+                        <option value="all">🏷️ Все теги</option>
+                        <option value="HARD">🔴 HARD</option>
+                        <option value="MEDIUM">🟡 MEDIUM</option>
+                        <option value="SOFT">🟢 SOFT</option>
+                        <option value="INFO">🔵 INFO</option>
+                        <option value="VERDICT">🟣 VERDICT</option>
+                    </select>
+                    <input type="text" id="filter-text-input" placeholder="🔍 Поиск по тексту..." oninput="applyFindingsFilter()">
+                </div>
+
+                <div class="findings-list" id="findings-list">
+                    <p style="color: var(--text-muted); font-size: 13px; padding: 4px;">Нажмите «Анализ» для запуска поиска PTYPE.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="resizer-x" id="resizer-right"></div>
+
+        <!-- Справа: чат -->
+        <div class="panel-card right-panel" id="chat-panel">
+            <div class="panel-header"><span>Ассистент PTYPE</span></div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant">Здравствуйте! Я ассистент PTYPE. Загрузите документы или задайте вопрос.</div>
+            </div>
+            <div class="chat-input-area">
+                <textarea id="chat-input" placeholder="Задать вопрос PTYPE..." oninput="autoGrowChat(this)" onkeydown="handleChatKey(event)"></textarea>
+                <button class="btn-primary" style="padding: 12px 18px; border-radius: var(--radius-md);" onclick="sendChatMessage()">→</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/mock-api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/files.js"></script>
+    <script src="js/document.js"></script>
+    <script src="js/findings.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/resizers.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
